@@ -1,172 +1,209 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0f0e">
-<title>Рамка из рук (руки)</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQ-тест</title>
 <style>
-:root{--bg:#f2f4f1;--fg:#101311;--line:#7dff3a;--btn:#101311;--btnfg:#f2f4f1;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f0e;--fg:#e9ede8;--btn:#e9ede8;--btnfg:#0d0f0e;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d0f0e;--fg:#e9ede8;--btn:#e9ede8;--btnfg:#0d0f0e}
+:root{--bg:#eef2f1;--card:#fff;--ink:#17262b;--mut:#5d6f74;--acc:#0f766e;--acc2:#e8f3f1;--line:#d3dedc;--bad:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#17232626;--ink:#e6efee;--mut:#94a8ab;--acc:#2dd4bf;--acc2:#12302d;--line:#27393c;--bad:#f97066}}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;background:#000}
-.ui{position:fixed;left:0;right:0;display:flex;gap:10px;justify-content:center;align-items:center;padding:0 16px;pointer-events:none}
-.ui>*{pointer-events:auto}
-#top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 12px);justify-content:flex-start}
-#bot{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
-button{font:600 16px/1 system-ui,sans-serif;border:0;border-radius:999px;padding:14px 22px;background:var(--btn);color:var(--btnfg)}
-button.ghost{background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
-#hint{font-size:14px;line-height:1.35;color:#fff;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:12px;max-width:min(92vw,420px);backdrop-filter:blur(6px)}
-#start{position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:var(--bg);padding:24px;text-align:center}
-#start h1{font-size:28px;margin:0;font-weight:700;letter-spacing:-.01em}
-#start p{margin:0;max-width:30ch;line-height:1.45;opacity:.8}
-#err{color:#ff6a5a;min-height:1.4em}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.5;padding:20px 14px 40px}
+main{max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.5px}
+p{margin:0 0 14px;color:var(--mut)}
+input[type=text]{width:100%;padding:13px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);margin-bottom:14px}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
+@media (prefers-color-scheme:dark){.btn{color:#06201d}}
+.btn:disabled{opacity:.4;cursor:default}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:16px}
+.q{font-size:20px;font-weight:700;margin:0 0 18px;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:16px}
+.opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
+.opt.sel{background:var(--acc2);border-color:var(--acc)}
+.big{font-size:72px;font-weight:800;color:var(--acc);line-height:1;margin:6px 0 10px}
+.note{font-size:13px;margin-top:14px}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div class="ui" id="top"><div id="hint">Покажите две ладони: рамка встанет между ними.</div></div>
-<div class="ui" id="bot"><button class="ghost" id="flip">Сменить камеру</button><button class="ghost" id="reset">Сбросить</button></div>
-<div id="start">
-  <h1>Рамка из рук</h1>
-  <p>Камера показывает вас. Покажите две ладони: рамка встанет между ними, а внутри появятся цветные шлейфы от вашего движения.</p>
-  <button id="go">Включить камеру</button>
-  <div id="err"></div>
-</div>
+<main>
+
+<section class="card" id="start">
+  <h1>IQ-тест</h1>
+  <p>12 вопросов на логику, числа и мышление. Время ограничено: 15 минут. Результат ориентировочный и носит развлекательный характер.</p>
+  <input type="text" id="name" placeholder="Ваше имя" maxlength="60" autocomplete="name">
+  <button class="btn" id="go">Начать тест</button>
+</section>
+
+<section class="card" id="quiz" hidden>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="meta"><span id="num"></span><span id="timer"></span></div>
+  <p class="q" id="qtext"></p>
+  <div id="opts"></div>
+  <button class="btn" id="next" disabled>Дальше</button>
+</section>
+
+<section class="card" id="done" hidden>
+  <h1>Готово</h1>
+  <p id="who"></p>
+  <div class="big" id="iq"></div>
+  <p id="lvl"></p>
+  <p id="stat"></p>
+  <p class="err" id="sendErr" hidden></p>
+  <p class="note" id="sent"></p>
+</section>
+
+</main>
+
 <script>
-(function(){
-  var cv=document.getElementById('c'),ctx=cv.getContext('2d',{willReadFrequently:true});
-  var vid=document.createElement('video');vid.setAttribute('playsinline','');vid.muted=true;
-  var W=288,H=512,facing='user',stream=null,running=false;
-  var N=14,hist=[],hi=0,frames=[],t0=0;
-  var rect={x0:.3,y0:.3,x1:.7,y1:.6};
-  var ptrs=new Map();
+// ====== НАСТРОЙКИ TELEGRAM ======
+const TG_TOKEN = "8870629098:AAELG7u3brQfiq40IgP9dd3IB36LMBdMfbM";
+const TG_CHAT  = "8850351378";
+const PROXY_URL = "https://pale-plover-7740.testrus-ui.deno.net"; // прокси для api.telegram.org; "" = напрямую
+// ================================
 
-  function size(){
-    W=288;H=Math.max(160,Math.round(W*innerHeight/innerWidth));
-    cv.width=W;cv.height=H;
-    hist=[];for(var i=0;i<N;i++){var h=document.createElement('canvas');h.width=W;h.height=H;hist.push(h)}
-    frames=[];
-  }
-  addEventListener('resize',size);size();
+const TIME_LIMIT = 15 * 60;
 
-  function setRect(a,b){
-    rect.x0=Math.min(a.x,b.x);rect.x1=Math.max(a.x,b.x);
-    rect.y0=Math.min(a.y,b.y);rect.y1=Math.max(a.y,b.y);
-  }
-  function norm(e){return{x:Math.min(1,Math.max(0,e.clientX/innerWidth)),y:Math.min(1,Math.max(0,e.clientY/innerHeight)),sx:e.clientX/innerWidth,sy:e.clientY/innerHeight}}
-  function upd(){
-    var p=Array.from(ptrs.values());
-    if(p.length>=2)setRect(p[0].cur,p[1].cur);
-    else if(p.length===1)setRect(p[0].start,p[0].cur);
-  }
-  cv.addEventListener('pointerdown',function(e){var n=norm(e);ptrs.set(e.pointerId,{start:n,cur:n});cv.setPointerCapture(e.pointerId);upd()});
-  cv.addEventListener('pointermove',function(e){var q=ptrs.get(e.pointerId);if(q){q.cur=norm(e);upd()}});
-  ['pointerup','pointercancel'].forEach(function(k){cv.addEventListener(k,function(e){ptrs.delete(e.pointerId)})});
+const Q = [
+ {q:"Продолжите ряд: 2, 4, 8, 16, ...", o:["24","30","32","64"], a:2},
+ {q:"Какое число лишнее: 3, 5, 7, 9, 11, 12?", o:["3","9","11","12"], a:3},
+ {q:"Книга относится к чтению так же, как вилка относится к ...", o:["кухне","еде","тарелке","ножу"], a:1},
+ {q:"Продолжите ряд: 1, 1, 2, 3, 5, 8, ...", o:["11","12","13","15"], a:2},
+ {q:"Если все розы — цветы, а некоторые цветы быстро вянут, то верно, что:", o:["все розы быстро вянут","некоторые розы могут быстро вянуть","ни одна роза не вянет","все цветы — розы"], a:1},
+ {q:"Какое слово лишнее?", o:["Яблоко","Груша","Морковь","Слива"], a:2},
+ {q:"Продолжите ряд: 3, 6, 11, 18, 27, ...", o:["36","38","40","42"], a:1},
+ {q:"У Пети 3 сестры, у каждой сестры 1 брат. Сколько всего братьев в семье?", o:["1","3","4","0"], a:0},
+ {q:"Поезд едет 120 км за 2 часа. Сколько километров он проедет за 5 часов с той же скоростью?", o:["240","280","300","360"], a:2},
+ {q:"Найдите закономерность: А1, Б2, В3, Г4, ...", o:["Д4","Д5","Е5","Д6"], a:1},
+ {q:"Какое число должно стоять вместо вопроса: 4 : 16 = 7 : ?", o:["14","28","49","21"], a:2},
+ {q:"Три человека делают работу за 6 дней. За сколько дней её сделают 6 человек (с той же скоростью)?", o:["2","3","4","12"], a:1}
+];
 
-  function startCam(){
-    if(stream)stream.getTracks().forEach(function(t){t.stop()});
-    return navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false}).catch(function(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='SecurityError')return navigator.mediaDevices.getUserMedia({video:true,audio:false});throw e}).then(function(s){
-      stream=s;vid.srcObject=s;return vid.play();
-    });
-  }
-  function startApp(){
-    var err=document.getElementById('err');err.textContent='';
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err.textContent='Камера недоступна. Откройте страницу по HTTPS в Chrome.';return}
-    startCam().then(function(){
-      document.getElementById('start').style.display='none';
-      if(!running){running=true;requestAnimationFrame(loop)}initHands();
-    }).catch(function(e){var n=(e&&e.name)||'?';err.textContent=(n==='NotAllowedError'||n==='SecurityError')?'Камера заблокирована ('+n+'). Откройте ссылку в Chrome, а не внутри приложения, и разрешите камеру.':'Ошибка камеры: '+n+(e&&e.message?' — '+e.message:'')});
-  }
-  document.getElementById('go').onclick=startApp;
-  startApp();
-  document.getElementById('flip').onclick=function(){facing=facing==='user'?'environment':'user';frames=[];startCam().catch(function(){})};
-  document.getElementById('reset').onclick=function(){rect={x0:.3,y0:.3,x1:.7,y1:.6};frames=[]};
-  
+const $ = id => document.getElementById(id);
+let cur = 0, picked = null, score = 0, answers = [], name = "", left = TIME_LIMIT, tick = null, started = 0, finished = false;
 
-  function drawVideo(){
-    var vw=vid.videoWidth||640,vh=vid.videoHeight||480;
-    var s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s,dx=(W-dw)/2,dy=(H-dh)/2;
-    ctx.save();
-    if(facing==='user'){ctx.translate(W,0);ctx.scale(-1,1)}
-    ctx.drawImage(vid,dx,dy,dw,dh);
-    ctx.restore();
-  }
+$("go").onclick = () => {
+  name = $("name").value.trim() || "Без имени";
+  $("start").hidden = true; $("quiz").hidden = false;
+  started = Date.now();
+  tick = setInterval(() => { left--; renderTimer(); if (left <= 0) finish(); }, 1000);
+  renderTimer(); show();
+};
+
+function renderTimer(){
+  const m = Math.floor(left/60), s = left%60;
+  $("timer").textContent = m + ":" + String(s).padStart(2,"0");
+}
+
+function show(){
+  picked = null;
+  $("num").textContent = "Вопрос " + (cur+1) + " из " + Q.length;
+  $("prog").style.width = (cur/Q.length*100) + "%";
+  $("qtext").textContent = Q[cur].q;
+  $("next").disabled = true;
+  $("next").textContent = cur === Q.length-1 ? "Завершить" : "Дальше";
+  const box = $("opts"); box.innerHTML = "";
+  Q[cur].o.forEach((t,i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = t;
+    b.onclick = () => {
+      picked = i;
+      [...box.children].forEach(c => c.classList.remove("sel"));
+      b.classList.add("sel");
+      $("next").disabled = false;
+    };
+    box.appendChild(b);
+  });
+}
+
+$("next").onclick = () => {
+  answers.push({q:Q[cur].q, given: Q[cur].o[picked], ok: picked === Q[cur].a});
+  if (picked === Q[cur].a) score++;
+  cur++;
+  if (cur >= Q.length) finish(); else show();
+};
+
+function calcIQ(s){
+  // ориентировочная шкала: 12 баллов = 140, 0 баллов = 70
+  return Math.round(70 + (s / Q.length) * 70);
+}
+function level(iq){
+  if (iq >= 130) return "Очень высокий уровень";
+  if (iq >= 115) return "Выше среднего";
+  if (iq >= 90)  return "Средний уровень";
+  if (iq >= 80)  return "Ниже среднего";
+  return "Низкий уровень";
+}
 
 
-  var hl=null,hlStarted=false,lastT=-1,hpts=[];
-  var BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  function say(t){var h=document.getElementById('hint');h.textContent=t;h.style.opacity='1'}
-  function initHands(){
-    if(hlStarted)return;hlStarted=true;say('Загружаю распознавание рук…');
-    import(BASE+'/vision_bundle.mjs').then(function(m){
-      return m.FilesetResolver.forVisionTasks(BASE+'/wasm').then(function(fs){
-        function mk(dl){return m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:dl},runningMode:'VIDEO',numHands:2})}
-        return mk('GPU').catch(function(){return mk('CPU')});
-      });
-    }).then(function(x){hl=x;say('Покажите две ладони: рамка встанет между ними.')})
-    .catch(function(){say('Не удалось загрузить распознавание рук. Рамку можно задать пальцами.')});
-  }
-  function toCanvas(px,py){
-    var vw=vid.videoWidth||640,vh=vid.videoHeight||480,s=Math.max(W/vw,H/vh);
-    var x=(W-vw*s)/2+px*vw*s,y=(H-vh*s)/2+py*vh*s;
-    if(facing==='user')x=W-x;
-    return{x:x/W,y:y/H};
-  }
-  function trackHands(){
-    if(!hl||vid.currentTime===lastT)return;lastT=vid.currentTime;
-    var r;try{r=hl.detectForVideo(vid,performance.now())}catch(e){return}
-    hpts=r.landmarks.map(function(lm){
-      var ids=[0,5,9,13,17],ax=0,ay=0;ids.forEach(function(i){ax+=lm[i].x;ay+=lm[i].y});
-      return toCanvas(ax/ids.length,ay/ids.length);
-    });
-    if(hpts.length>=2&&ptrs.size===0){
-      var a=hpts[0],b=hpts[1];
-      var t={x0:Math.min(a.x,b.x),x1:Math.max(a.x,b.x),y0:Math.min(a.y,b.y),y1:Math.max(a.y,b.y)};
-      ['x0','x1','y0','y1'].forEach(function(k){rect[k]+=(t[k]-rect[k])*.5});
+// Отправка с запасными вариантами: прокси -> напрямую.
+// Если браузер блокирует чтение ответа (CORS), запрос уходит в режиме no-cors.
+async function sendToTelegram(text){
+  const bases = [];
+  if (PROXY_URL) bases.push(PROXY_URL.replace(/\/+$/, ""));
+  bases.push("https://api.telegram.org");
+  let lastErr = "нет соединения";
+  for (const base of bases){
+    const url = base + "/bot" + TG_TOKEN + "/sendMessage";
+    // 1) обычный POST с проверкой ответа
+    try {
+      const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({chat_id: TG_CHAT, text})});
+      const j = await r.json();
+      if (j.ok) return;
+      lastErr = j.description || "ошибка Telegram";
+      if (r.status === 401 || r.status === 400) throw new Error(lastErr);
+    } catch (e) {
+      if (e.message && e.message !== "Failed to fetch" && !/NetworkError|Load failed/i.test(e.message)) throw e;
     }
+    // 2) запасной вариант: GET в режиме no-cors (ответ не читается, но запрос доходит)
+    try {
+      const short = text.length > 900 ? text.slice(0, 900) + "…" : text;
+      await fetch(url + "?chat_id=" + encodeURIComponent(TG_CHAT) + "&text=" + encodeURIComponent(short), {mode:"no-cors"});
+      return;
+    } catch (e) { lastErr = "нет доступа к серверу"; }
   }
-  function loop(t){
-    requestAnimationFrame(loop);
-    if(vid.readyState<2)return;
-    drawVideo();trackHands();
-    var cur=ctx.getImageData(0,0,W,H),d=cur.data;
-    var ref=frames.length>=4?frames[frames.length-4]:null;
-    var out=ctx.createImageData(W,H),o=out.data,i,n=d.length;
-    if(ref){
-      for(i=0;i<n;i+=4){
-        var df=(Math.abs(d[i]-ref[i])+Math.abs(d[i+1]-ref[i+1])+Math.abs(d[i+2]-ref[i+2]))/3;
-        var a=(df-14)*9;a=a<0?0:a>255?255:a;
-        o[i]=d[i];o[i+1]=d[i+1];o[i+2]=d[i+2];o[i+3]=a;
-      }
-    }
-    frames.push(new Uint8ClampedArray(d));if(frames.length>6)frames.shift();
-    var hc=hist[hi%N];hc.getContext('2d').putImageData(out,0,0);hi++;
+  throw new Error(lastErr);
+}
 
-    var x=rect.x0*W,y=rect.y0*H,w=Math.max(4,(rect.x1-rect.x0)*W),h=Math.max(4,(rect.y1-rect.y0)*H);
-    ctx.save();
-    ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-    var g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#00b34a');g.addColorStop(1,'#007a33');
-    ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
-    for(var k=0;k<N;k++){
-      var age=N-1-k; /* k=0 oldest */
-      var c=hist[(hi+k)%N];
-      var newest=(k===N-1);
-      ctx.filter=newest?'none':'hue-rotate('+((N-k)*34+150)+'deg) saturate(2.2) brightness('+(0.75+k*0.02)+') blur(0.6px)';
-      ctx.globalAlpha=newest?1:0.35+k*0.04;
-      var sc=1+age*0.012,cx=x+w/2,cy=y+h/2;
-      ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
-      ctx.drawImage(c,0,0);
-      ctx.restore();
-    }
-    ctx.filter='none';ctx.globalAlpha=1;
-    ctx.restore();
-    ctx.fillStyle='#7dff3a';hpts.forEach(function(p){ctx.beginPath();ctx.arc(p.x*W,p.y*H,3,0,6.3);ctx.fill()});
-    ctx.lineWidth=1.5;ctx.strokeStyle='#7dff3a';ctx.strokeRect(x,y,w,h);
+async function finish(){
+  if (finished) return; finished = true;
+  clearInterval(tick);
+  // неотвеченные вопросы считаются неверными
+  while (answers.length < Q.length){
+    const i = answers.length;
+    answers.push({q:Q[i].q, given:"— нет ответа —", ok:false});
   }
-})();
+  const iq = calcIQ(score);
+  const spent = Math.round((Date.now()-started)/1000);
+  $("quiz").hidden = true; $("done").hidden = false;
+  $("who").textContent = name + ", ваш результат:";
+  $("iq").textContent = iq;
+  $("lvl").textContent = level(iq);
+  $("stat").textContent = "Верных ответов: " + score + " из " + Q.length + ". Время: " + Math.floor(spent/60) + " мин " + (spent%60) + " с.";
+  $("sent").textContent = "Отправляем результат...";
+
+  let text = "🧠 Новый результат IQ-теста\n\n" +
+    "👤 Имя: " + name + "\n" +
+    "🎯 IQ: " + iq + " (" + level(iq) + ")\n" +
+    "✅ Верно: " + score + "/" + Q.length + "\n" +
+    "⏱ Время: " + spent + " с\n\nОтветы:\n";
+  answers.forEach((a,i) => { text += (i+1) + ". " + (a.ok ? "✅ " : "❌ ") + a.given + "\n"; });
+
+  try {
+    await sendToTelegram(text);
+    $("sent").textContent = "Результат отправлен.";
+  } catch (e) {
+    $("sent").textContent = "";
+    $("sendErr").hidden = false;
+    $("sendErr").textContent = "Не удалось отправить результат: " + e.message;
+  }
+}
 </script>
 </body>
 </html>
