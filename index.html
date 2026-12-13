@@ -1,209 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IQ-тест</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
+<title>Blue Pencil Motion</title>
 <style>
-:root{--bg:#eef2f1;--card:#fff;--ink:#17262b;--mut:#5d6f74;--acc:#0f766e;--acc2:#e8f3f1;--line:#d3dedc;--bad:#b42318}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1719;--card:#17232626;--ink:#e6efee;--mut:#94a8ab;--acc:#2dd4bf;--acc2:#12302d;--line:#27393c;--bad:#f97066}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;line-height:1.5;padding:20px 14px 40px}
-main{max-width:560px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-h1{font-size:28px;margin:0 0 8px;letter-spacing:-.5px}
-p{margin:0 0 14px;color:var(--mut)}
-input[type=text]{width:100%;padding:13px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);margin-bottom:14px}
-button{font:inherit;cursor:pointer}
-.btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:16px;font-weight:700}
-@media (prefers-color-scheme:dark){.btn{color:#06201d}}
-.btn:disabled{opacity:.4;cursor:default}
-.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:8px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:16px}
-.q{font-size:20px;font-weight:700;margin:0 0 18px;color:var(--ink)}
-.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-size:16px}
-.opt:hover,.opt:focus-visible{border-color:var(--acc);outline:none}
-.opt.sel{background:var(--acc2);border-color:var(--acc)}
-.big{font-size:72px;font-weight:800;color:var(--acc);line-height:1;margin:6px 0 10px}
-.note{font-size:13px;margin-top:14px}
-.err{color:var(--bad);font-size:14px;margin-top:10px}
-[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:#07101d;color:#eef7ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:16px 13px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:27px;margin:3px 0}.sub{color:#a9bfd2;margin:4px 0 14px;line-height:1.45}
+.stage{position:relative;width:100%;aspect-ratio:3/4;max-height:72svh;overflow:hidden;border-radius:18px;background:#02060c;border:1px solid #29435c}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1)}canvas{pointer-events:none;transform:scaleX(-1)}
+.placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:28px;color:#b4c9da;line-height:1.5}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+button{border:0;border-radius:13px;padding:14px 8px;min-height:50px;font-size:15px;font-weight:700;background:#69caff;color:#06111c}
+button.secondary{background:#193149;color:#eaf6ff;border:1px solid #34516b}button:disabled{opacity:.45}
+.settings{display:flex;gap:14px;flex-wrap:wrap;color:#bfd0df;font-size:13px;margin:6px 2px}
+label{display:flex;align-items:center;gap:6px}input{accent-color:#64caff}
+.status{color:#8fcfff;font-size:13px;min-height:20px;margin:8px 2px}
+.note{font-size:12px;color:#8fa6b9;line-height:1.5;margin:8px 2px}
 </style>
 </head>
-<body>
-<main>
-
-<section class="card" id="start">
-  <h1>IQ-тест</h1>
-  <p>12 вопросов на логику, числа и мышление. Время ограничено: 15 минут. Результат ориентировочный и носит развлекательный характер.</p>
-  <input type="text" id="name" placeholder="Ваше имя" maxlength="60" autocomplete="name">
-  <button class="btn" id="go">Начать тест</button>
-</section>
-
-<section class="card" id="quiz" hidden>
-  <div class="bar"><i id="prog"></i></div>
-  <div class="meta"><span id="num"></span><span id="timer"></span></div>
-  <p class="q" id="qtext"></p>
-  <div id="opts"></div>
-  <button class="btn" id="next" disabled>Дальше</button>
-</section>
-
-<section class="card" id="done" hidden>
-  <h1>Готово</h1>
-  <p id="who"></p>
-  <div class="big" id="iq"></div>
-  <p id="lvl"></p>
-  <p id="stat"></p>
-  <p class="err" id="sendErr" hidden></p>
-  <p class="note" id="sent"></p>
-</section>
-
+<body><main>
+<h1>Blue Pencil Motion</h1>
+<p class="sub">Превращает изображение человека в синий карандашный рисунок с живой штриховкой.</p>
+<div class="stage">
+  <video id="video" playsinline muted></video>
+  <canvas id="out"></canvas>
+  <div class="placeholder" id="placeholder">Нажми «Включить камеру» и встань в кадр. Лучше, чтобы было видно верхнюю часть тела или фигуру целиком.</div>
+</div>
+<div class="controls">
+<button id="start">Включить камеру</button>
+<button id="stop" class="secondary" disabled>Остановить</button>
+</div>
+<div class="settings">
+<label><input id="detail" type="checkbox" checked> Много штрихов</label>
+<label><input id="bg" type="checkbox" checked> Обычный фон</label>
+</div>
+<div class="status" id="status">Камера выключена.</div>
+<p class="note">Для эффекта используется сегментация человека и обработка изображения в браузере. Видео не записывается и не отправляется. Нужны HTTPS, разрешение камеры и интернет для загрузки модели.</p>
 </main>
-
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
 <script>
-// ====== НАСТРОЙКИ TELEGRAM ======
-const TG_TOKEN = "8870629098:AAELG7u3brQfiq40IgP9dd3IB36LMBdMfbM";
-const TG_CHAT  = "8850351378";
-const PROXY_URL = "https://pale-plover-7740.testrus-ui.deno.net"; // прокси для api.telegram.org; "" = напрямую
-// ================================
-
-const TIME_LIMIT = 15 * 60;
-
-const Q = [
- {q:"Продолжите ряд: 2, 4, 8, 16, ...", o:["24","30","32","64"], a:2},
- {q:"Какое число лишнее: 3, 5, 7, 9, 11, 12?", o:["3","9","11","12"], a:3},
- {q:"Книга относится к чтению так же, как вилка относится к ...", o:["кухне","еде","тарелке","ножу"], a:1},
- {q:"Продолжите ряд: 1, 1, 2, 3, 5, 8, ...", o:["11","12","13","15"], a:2},
- {q:"Если все розы — цветы, а некоторые цветы быстро вянут, то верно, что:", o:["все розы быстро вянут","некоторые розы могут быстро вянуть","ни одна роза не вянет","все цветы — розы"], a:1},
- {q:"Какое слово лишнее?", o:["Яблоко","Груша","Морковь","Слива"], a:2},
- {q:"Продолжите ряд: 3, 6, 11, 18, 27, ...", o:["36","38","40","42"], a:1},
- {q:"У Пети 3 сестры, у каждой сестры 1 брат. Сколько всего братьев в семье?", o:["1","3","4","0"], a:0},
- {q:"Поезд едет 120 км за 2 часа. Сколько километров он проедет за 5 часов с той же скоростью?", o:["240","280","300","360"], a:2},
- {q:"Найдите закономерность: А1, Б2, В3, Г4, ...", o:["Д4","Д5","Е5","Д6"], a:1},
- {q:"Какое число должно стоять вместо вопроса: 4 : 16 = 7 : ?", o:["14","28","49","21"], a:2},
- {q:"Три человека делают работу за 6 дней. За сколько дней её сделают 6 человек (с той же скоростью)?", o:["2","3","4","12"], a:1}
-];
-
-const $ = id => document.getElementById(id);
-let cur = 0, picked = null, score = 0, answers = [], name = "", left = TIME_LIMIT, tick = null, started = 0, finished = false;
-
-$("go").onclick = () => {
-  name = $("name").value.trim() || "Без имени";
-  $("start").hidden = true; $("quiz").hidden = false;
-  started = Date.now();
-  tick = setInterval(() => { left--; renderTimer(); if (left <= 0) finish(); }, 1000);
-  renderTimer(); show();
-};
-
-function renderTimer(){
-  const m = Math.floor(left/60), s = left%60;
-  $("timer").textContent = m + ":" + String(s).padStart(2,"0");
+(()=>{
+const video=document.querySelector('#video'),canvas=document.querySelector('#out'),ctx=canvas.getContext('2d');
+const status=document.querySelector('#status'),startBtn=document.querySelector('#start'),stopBtn=document.querySelector('#stop');
+const placeholder=document.querySelector('#placeholder'),detail=document.querySelector('#detail'),keepBg=document.querySelector('#bg');
+const work=document.createElement('canvas'),wctx=work.getContext('2d',{willReadFrequently:true});
+const mask=document.createElement('canvas'),mctx=mask.getContext('2d',{willReadFrequently:true});
+let stream=null,segmenter=null,running=false,busy=false,raf=0,lastRun=0;
+const W=300,H=400;
+work.width=mask.width=W;work.height=mask.height=H;
+function fit(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d)}
+function clamp(v){return v<0?0:v>255?255:v}
+function stylize(frame,seg){
+ const src=frame.data,md=seg.data,out=wctx.createImageData(W,H),dst=out.data;
+ const gray=new Float32Array(W*H),edge=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++){let k=i*4;gray[i]=.299*src[k]+.587*src[k+1]+.114*src[k+2]}
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+  let i=y*W+x;
+  let gx=-gray[i-W-1]+gray[i-W+1]-2*gray[i-1]+2*gray[i+1]-gray[i+W-1]+gray[i+W+1];
+  let gy=-gray[i-W-1]-2*gray[i-W]-gray[i-W+1]+gray[i+W-1]+2*gray[i+W]+gray[i+W+1];
+  edge[i]=Math.min(1,Math.hypot(gx,gy)/210);
+ }
+ const dense=detail.checked;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let i=y*W+x,k=i*4,alpha=md[k+3]/255;
+  // Segmentation mask is stored in the result's alpha channel.
+  if(alpha<.16){dst[k]=src[k];dst[k+1]=src[k+1];dst[k+2]=src[k+2];dst[k+3]=keepBg.checked?255:0;continue}
+  let g=gray[i],shade=1-g/255;
+  // Layered diagonal pencil hatching, with finer cross-hatching in darker regions.
+  let a=((x+y*1.03)%9),b=((x-y+W*3)%13);
+  let hatch1=a<1.35, hatch2=b<1.05 && shade>.28, hatch3=((x+y*2)%5)<.65 && shade>.58;
+  let grain=((x*17+y*31+(x*y)%23)%11)/11;
+  let ink=(hatch1?(0.22+shade*.22):0)+(hatch2?.22:0)+(hatch3?.13:0)+edge[i]*.85;
+  ink=Math.min(.92,ink);
+  // Blue pencil on a lightly tinted paper-like subject.
+  let paper=226+grain*15-shade*22;
+  let r=paper*(1-ink*.68),gg=paper*(1-ink*.27),bb=Math.min(255,paper+18);
+  // Fine blue strokes and irregular sketch grain.
+  r-=ink*34; gg-=ink*28; bb=Math.min(255,bb+ink*7);
+  dst[k]=clamp(r);dst[k+1]=clamp(gg);dst[k+2]=clamp(bb);dst[k+3]=Math.round(alpha*255);
+ }
+ wctx.putImageData(out,0,0);
+ // Feather the segmentation edge a little when compositing over the camera.
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(work,0,0,canvas.width,canvas.height);
 }
-
-function show(){
-  picked = null;
-  $("num").textContent = "Вопрос " + (cur+1) + " из " + Q.length;
-  $("prog").style.width = (cur/Q.length*100) + "%";
-  $("qtext").textContent = Q[cur].q;
-  $("next").disabled = true;
-  $("next").textContent = cur === Q.length-1 ? "Завершить" : "Дальше";
-  const box = $("opts"); box.innerHTML = "";
-  Q[cur].o.forEach((t,i) => {
-    const b = document.createElement("button");
-    b.className = "opt"; b.textContent = t;
-    b.onclick = () => {
-      picked = i;
-      [...box.children].forEach(c => c.classList.remove("sel"));
-      b.classList.add("sel");
-      $("next").disabled = false;
-    };
-    box.appendChild(b);
-  });
+async function start(){
+ if(running)return;
+ try{
+ status.textContent='Запрашиваю камеру…';
+ stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}});
+ video.srcObject=stream;await video.play();fit();
+ segmenter=new SelfieSegmentation({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${f}`});
+ segmenter.setOptions({modelSelection:1});
+ segmenter.onResults(res=>{
+   if(!running)return;
+   wctx.drawImage(res.image,0,0,W,H);
+   const frame=wctx.getImageData(0,0,W,H);
+   mctx.clearRect(0,0,W,H);
+   mctx.drawImage(res.segmentationMask,0,0,W,H);
+   const maskData=mctx.getImageData(0,0,W,H);
+   stylize(frame,maskData);
+   status.textContent='Эффект работает — двигайся перед камерой.';
+ });
+ running=true;startBtn.disabled=true;stopBtn.disabled=false;placeholder.style.display='none';
+ status.textContent='Загружаю модель распознавания человека…';loop();
+ }catch(e){status.textContent='Не получилось запустить: '+e.message;stop()}
 }
-
-$("next").onclick = () => {
-  answers.push({q:Q[cur].q, given: Q[cur].o[picked], ok: picked === Q[cur].a});
-  if (picked === Q[cur].a) score++;
-  cur++;
-  if (cur >= Q.length) finish(); else show();
-};
-
-function calcIQ(s){
-  // ориентировочная шкала: 12 баллов = 140, 0 баллов = 70
-  return Math.round(70 + (s / Q.length) * 70);
+async function loop(){
+ if(!running)return;
+ const now=performance.now();
+ if(!busy&&video.readyState>=2&&now-lastRun>55){
+  busy=true;lastRun=now;
+  try{await segmenter.send({image:video})}catch(e){status.textContent='Ошибка обработки кадра.'}
+  busy=false;
+ }
+ raf=requestAnimationFrame(loop);
 }
-function level(iq){
-  if (iq >= 130) return "Очень высокий уровень";
-  if (iq >= 115) return "Выше среднего";
-  if (iq >= 90)  return "Средний уровень";
-  if (iq >= 80)  return "Ниже среднего";
-  return "Низкий уровень";
+function stop(){
+ running=false;cancelAnimationFrame(raf);
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ if(segmenter){segmenter.close();segmenter=null}
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ startBtn.disabled=false;stopBtn.disabled=true;placeholder.style.display='grid';status.textContent='Камера выключена.';
 }
-
-
-// Отправка с запасными вариантами: прокси -> напрямую.
-// Если браузер блокирует чтение ответа (CORS), запрос уходит в режиме no-cors.
-async function sendToTelegram(text){
-  const bases = [];
-  if (PROXY_URL) bases.push(PROXY_URL.replace(/\/+$/, ""));
-  bases.push("https://api.telegram.org");
-  let lastErr = "нет соединения";
-  for (const base of bases){
-    const url = base + "/bot" + TG_TOKEN + "/sendMessage";
-    // 1) обычный POST с проверкой ответа
-    try {
-      const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({chat_id: TG_CHAT, text})});
-      const j = await r.json();
-      if (j.ok) return;
-      lastErr = j.description || "ошибка Telegram";
-      if (r.status === 401 || r.status === 400) throw new Error(lastErr);
-    } catch (e) {
-      if (e.message && e.message !== "Failed to fetch" && !/NetworkError|Load failed/i.test(e.message)) throw e;
-    }
-    // 2) запасной вариант: GET в режиме no-cors (ответ не читается, но запрос доходит)
-    try {
-      const short = text.length > 900 ? text.slice(0, 900) + "…" : text;
-      await fetch(url + "?chat_id=" + encodeURIComponent(TG_CHAT) + "&text=" + encodeURIComponent(short), {mode:"no-cors"});
-      return;
-    } catch (e) { lastErr = "нет доступа к серверу"; }
-  }
-  throw new Error(lastErr);
-}
-
-async function finish(){
-  if (finished) return; finished = true;
-  clearInterval(tick);
-  // неотвеченные вопросы считаются неверными
-  while (answers.length < Q.length){
-    const i = answers.length;
-    answers.push({q:Q[i].q, given:"— нет ответа —", ok:false});
-  }
-  const iq = calcIQ(score);
-  const spent = Math.round((Date.now()-started)/1000);
-  $("quiz").hidden = true; $("done").hidden = false;
-  $("who").textContent = name + ", ваш результат:";
-  $("iq").textContent = iq;
-  $("lvl").textContent = level(iq);
-  $("stat").textContent = "Верных ответов: " + score + " из " + Q.length + ". Время: " + Math.floor(spent/60) + " мин " + (spent%60) + " с.";
-  $("sent").textContent = "Отправляем результат...";
-
-  let text = "🧠 Новый результат IQ-теста\n\n" +
-    "👤 Имя: " + name + "\n" +
-    "🎯 IQ: " + iq + " (" + level(iq) + ")\n" +
-    "✅ Верно: " + score + "/" + Q.length + "\n" +
-    "⏱ Время: " + spent + " с\n\nОтветы:\n";
-  answers.forEach((a,i) => { text += (i+1) + ". " + (a.ok ? "✅ " : "❌ ") + a.given + "\n"; });
-
-  try {
-    await sendToTelegram(text);
-    $("sent").textContent = "Результат отправлен.";
-  } catch (e) {
-    $("sent").textContent = "";
-    $("sendErr").hidden = false;
-    $("sendErr").textContent = "Не удалось отправить результат: " + e.message;
-  }
-}
-</script>
-</body>
-</html>
+startBtn.addEventListener('click',start);stopBtn.addEventListener('click',stop);
+window.addEventListener('resize',fit);window.addEventListener('pagehide',stop);fit();
+})();
+</script></body></html>
